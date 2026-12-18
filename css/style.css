@@ -182,3 +182,178 @@ p{margin:0}
   html{scroll-behavior:auto}
   .reveal{opacity:1;transform:none;transition:none}
 }
+
+/* ============================================================
+   HOME
+   ============================================================ */
+
+/* ---------- Bloco provisório no lugar de imagem (brise dourado) ---------- */
+.ilustrativa--vazia{
+  width:100%;height:100%;min-height:200px;
+  background:
+    radial-gradient(70% 45% at 18% 92%,rgba(207,168,98,.38),transparent 70%),
+    repeating-linear-gradient(90deg,rgba(207,168,98,.26) 0 2px,transparent 2px 26px),
+    linear-gradient(165deg,#1d2c50 0%,#0a1124 72%);
+}
+figure{margin:0}
+figcaption.ilustrativa{margin-top:10px;font-size:13px;color:var(--tinta-suave)}
+
+/* ---------- Hero ---------- */
+.hero{
+  min-height:100svh;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px);
+  align-items:end;padding:clamp(120px,16vh,170px) clamp(20px,4vw,48px) clamp(40px,7vh,72px);
+}
+.hero-kicker{font-size:15px;font-weight:600;color:var(--ouro-escuro);margin-bottom:28px}
+.hero h1{font-size:clamp(48px,min(6.2vw,10.5vh),108px);font-weight:400;line-height:.96;letter-spacing:-.02em;max-width:14ch}
+.hero h1 .grad{display:block;margin-top:.08em}
+.hero-sub{margin-top:28px;max-width:46ch;color:var(--tinta-suave);font-size:clamp(16px,1.35vw,19px)}
+.hero-actions{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
+.hero-figura{align-self:stretch;display:flex;flex-direction:column;min-height:min(72svh,720px)}
+.hero-figura .ilustrativa--vazia{flex:1}
+.hero-figura img{flex:1;width:100%;object-fit:cover}
+
+/* ---------- Manifesto + números ---------- */
+.manifesto{padding:clamp(80px,12vh,140px) 0 clamp(70px,10vh,120px);border-top:1px solid var(--linha)}
+.manifesto-frase{
+  font-family:var(--font-display);font-size:clamp(28px,3.3vw,48px);line-height:1.18;
+  max-width:30ch;margin-left:auto;text-align:left;
+}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(70px,10vh,110px);border-top:1px solid var(--linha)}
+.stat{padding:28px 24px 0 0}
+.stat+.stat{padding-left:24px;border-left:1px solid var(--linha)}
+.stat b{display:block;white-space:nowrap;font-family:var(--font-display);font-weight:500;font-size:clamp(40px,4.2vw,68px);line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.stat span{display:block;margin-top:10px;font-size:15px;color:var(--tinta-suave)}
+
+/* ---------- Capítulo escuro: a obra ---------- */
+#journey{position:relative}
+.chapter{position:relative;height:640svh;background:var(--noite);color:var(--pedra)}
+.build-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
+#stage{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(120% 80% at 50% 108%,rgba(207,168,98,.2),transparent 60%),
+    linear-gradient(180deg,#070c1a 0%,#0d1630 45%,#1b2645 80%,#2a2f45 100%);
+  transition:background .8s var(--ease);
+}
+#stage.finale{
+  background:
+    radial-gradient(90% 60% at 22% 88%,rgba(207,168,98,.3),transparent 62%),
+    linear-gradient(180deg,#070b16 0%,#101729 38%,#2a2a3c 72%,#45394a 100%);
+}
+#stage canvas{width:100%;height:100%;display:block}
+.stage-vignette{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 100% at 50% 45%,transparent 50%,rgba(5,8,16,.65) 100%)}
+.stage-fallback{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;
+  text-align:center;padding:24px;color:#c9cfdc;font-size:15px}
+.stage-fallback[hidden]{display:none}
+.stage-fallback img{width:min(380px,70vw)}
+
+.build-ui{position:absolute;inset:0;pointer-events:none;padding:0 clamp(20px,5vw,72px)}
+/* escurece só onde há texto */
+.build-ui::before{content:"";position:absolute;inset:auto auto 0 0;width:min(760px,100%);height:70%;
+  background:radial-gradient(90% 80% at 0% 100%,rgba(5,8,18,.82),transparent 75%)}
+.chapter-lede{position:absolute;top:clamp(96px,14vh,130px);left:clamp(20px,5vw,72px);
+  font-family:var(--font-display);font-style:italic;font-size:clamp(20px,1.8vw,26px);color:var(--ouro-claro)}
+.captions{position:absolute;left:clamp(20px,5vw,72px);bottom:clamp(110px,16vh,160px);width:min(500px,82vw)}
+.caption{position:absolute;left:0;bottom:0;width:100%;opacity:0;transform:translateY(22px);
+  transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.caption.is-active{opacity:1;transform:none}
+.caption-num{display:block;font-family:var(--font-display);font-style:italic;font-size:22px;color:var(--ouro);margin-bottom:6px}
+.caption h2{font-size:clamp(44px,5.4vw,80px);font-weight:500;margin-bottom:16px;color:var(--pedra)}
+.caption p{color:#d3d8e3;font-size:clamp(15px,1.25vw,17px);max-width:44ch}
+
+.rail{position:absolute;right:clamp(20px,4vw,56px);top:50%;transform:translateY(-50%);
+  list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px}
+.rail li{display:flex;align-items:center;gap:12px;justify-content:flex-end;font-size:14px;color:rgba(238,233,224,.35);transition:color .4s var(--ease)}
+.rail li span{opacity:0;transform:translateX(8px);transition:.4s var(--ease)}
+.rail li i{width:22px;height:1px;background:rgba(238,233,224,.3);transition:.45s var(--ease);flex:none}
+.rail li.done i{background:var(--ouro)}
+.rail li.active{color:var(--ouro-claro)}
+.rail li.active span{opacity:1;transform:none}
+.rail li.active i{width:44px;background:var(--ouro-claro)}
+
+.build-meta{position:absolute;left:clamp(20px,5vw,72px);bottom:40px;display:flex;gap:44px}
+.meta-item{display:flex;flex-direction:column}
+.meta-item b{font-family:var(--font-display);font-size:28px;font-weight:500;color:var(--ouro-claro);font-variant-numeric:tabular-nums;line-height:1.1}
+.meta-item span{font-size:13px;color:#a9b1c3}
+
+/* ---------- Imóveis à venda (destaques) ---------- */
+.sec-head--linha{max-width:none;display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px 40px}
+.sec-head--linha .sec-sub{grid-column:1;margin-top:8px}
+.sec-head--linha .link-seta{grid-column:2;grid-row:1 / span 2}
+.link-seta{font-weight:600;border-bottom:1px solid currentColor;padding-bottom:3px;white-space:nowrap;transition:color .25s}
+.link-seta:hover{color:var(--ouro-escuro)}
+
+/* ---------- Serviços ---------- */
+.servicos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,6vw,96px);align-items:start}
+.servicos .sec-head{position:sticky;top:120px;margin-bottom:0}
+.servicos-lista{margin:0}
+.servico{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;padding:30px 0;border-top:1px solid var(--linha)}
+.servico:last-child{border-bottom:1px solid var(--linha)}
+.servico dt{font-family:var(--font-display);font-size:clamp(26px,2.2vw,32px);line-height:1.1}
+.servico dd{margin:0;color:var(--tinta-suave);font-size:16px}
+
+/* ---------- O que entregamos ---------- */
+.sec-head--direita{margin-left:auto;text-align:right}
+.sec-head--direita .sec-sub{margin-left:auto}
+.mosaico{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,2vw,28px);align-items:start}
+.mosaico figure{display:flex;flex-direction:column}
+.mosaico .ilustrativa--vazia,.mosaico img{width:100%;object-fit:cover}
+.m-fachada{grid-column:1 / span 8}.m-fachada .ilustrativa--vazia,.m-fachada img{aspect-ratio:16/10}
+.m-sala{grid-column:9 / span 4;margin-top:clamp(40px,8vw,120px)}.m-sala .ilustrativa--vazia,.m-sala img{aspect-ratio:4/5}
+.m-cozinha{grid-column:1 / span 4}.m-cozinha .ilustrativa--vazia,.m-cozinha img{aspect-ratio:4/5}
+.m-externa{grid-column:5 / span 5;margin-top:clamp(30px,5vw,80px)}.m-externa .ilustrativa--vazia,.m-externa img{aspect-ratio:3/2}
+.m-detalhe{grid-column:10 / span 3}.m-detalhe .ilustrativa--vazia,.m-detalhe img{aspect-ratio:4/5}
+
+/* ---------- Processo ---------- */
+.timeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,3vw,44px)}
+.timeline li{border-top:1px solid var(--tinta);padding-top:22px}
+.timeline b{display:block;font-family:var(--font-display);font-style:italic;font-weight:500;font-size:56px;line-height:1;color:var(--ouro-escuro)}
+.timeline h3{font-size:30px;margin:18px 0 12px}
+.timeline p{color:var(--tinta-suave);font-size:16px}
+
+/* ---------- Contato ---------- */
+.section-contact{border-top:1px solid var(--linha)}
+.contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:start}
+.contact-copy h2{font-size:clamp(42px,5.2vw,76px);max-width:14ch}
+.contact-list{list-style:none;margin:48px 0 0;padding:0;display:grid}
+.contact-list li{display:grid;gap:2px;padding:18px 0;border-top:1px solid var(--linha)}
+.contact-list span{font-size:13px;font-weight:600;color:var(--tinta-suave)}
+.contact-list a,.contact-list p{font-family:var(--font-display);font-variant-numeric:lining-nums;font-size:24px;line-height:1.3;transition:color .25s;overflow-wrap:anywhere}
+.contact-list a:hover{color:var(--ouro-escuro)}
+.contact-form{display:grid;gap:30px;padding:clamp(28px,3.4vw,48px);background:#f6f3ed;border:1px solid var(--linha)}
+.contact-form .btn{margin-top:6px}
+
+/* ---------- Home: responsivo ---------- */
+@media (max-width:980px){
+  .hero{grid-template-columns:minmax(0,1fr);align-items:start;min-height:0}
+  .hero-figura{min-height:0}.hero-figura .ilustrativa--vazia,.hero-figura img{aspect-ratio:4/3;flex:none}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(3){padding-left:0;border-left:0}
+  .stat:nth-child(n+3){margin-top:28px;border-top:1px solid var(--linha)}
+  .servicos{grid-template-columns:1fr}.servicos .sec-head{position:static;margin-bottom:24px}
+  .timeline{grid-template-columns:repeat(2,1fr);row-gap:44px}
+  .contact-grid{grid-template-columns:1fr}
+  .m-fachada{grid-column:1 / -1}.m-sala{grid-column:1 / span 6;margin-top:0}
+  .m-cozinha{grid-column:7 / span 6}.m-externa{grid-column:1 / span 7;margin-top:0}.m-detalhe{grid-column:8 / span 5}
+}
+@media (max-width:760px){
+  .hero{padding-inline:22px}
+  .hero h1{font-size:clamp(42px,12vw,64px)}
+  .manifesto-frase{margin-left:0}
+  .chapter{height:560svh}
+  .captions{bottom:clamp(100px,15vh,140px)}
+  .caption h2{font-size:clamp(38px,11vw,52px)}
+  .caption p{font-size:15px}
+  .rail{right:16px;gap:14px}.rail li span{display:none}
+  .build-meta{gap:28px;bottom:28px}
+  .sec-head--linha{grid-template-columns:1fr}.sec-head--linha .link-seta{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+  .sec-head--direita{text-align:left;margin-left:0}
+  .servico{grid-template-columns:1fr;gap:8px}
+  .timeline{grid-template-columns:1fr}
+  .mosaico figure{grid-column:1 / -1!important;margin-top:0!important}
+  .contact-list a,.contact-list p{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){
+  .caption{transition:none}
+}
