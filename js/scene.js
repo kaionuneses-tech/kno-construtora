@@ -226,7 +226,7 @@
       pit: new THREE.MeshStandardMaterial({ color: 0x332d24, roughness: 1 }),
       paving: new THREE.MeshStandardMaterial({ color: 0x5c5f66, map: concreteTex, roughness: 0.85 }),
       trunk: new THREE.MeshStandardMaterial({ color: 0x4a3626, roughness: 0.95 }),
-      leaf: new THREE.MeshStandardMaterial({ color: 0x2f5238, roughness: 0.95, flatShading: true }),
+      leaf: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }),
       lamp: new THREE.MeshStandardMaterial({ color: 0x1c2030, roughness: 0.5, metalness: 0.4 }),
       bulb: new THREE.MeshStandardMaterial({ color: 0x2a2a2a, emissive: 0xffbe63, emissiveIntensity: 0 })
     };
@@ -668,30 +668,71 @@
 
     var garden = part(0, 0, 0); scene.add(garden);
     (function () {
-      function tree(x, z, s) {
-        var t = part(x, 0, z);
-        var tr = mesh(new THREE.CylinderGeometry(0.16 * s, 0.22 * s, 2.2 * s, 7), M.trunk);
-        tr.position.y = 1.1 * s; t.add(tr);
-        [[0, 2.7, 1.25], [0.5, 3.4, 0.95], [-0.45, 3.25, 0.85]].forEach(function (c) {
-          var lf = mesh(new THREE.IcosahedronGeometry(c[2] * s, 0), M.leaf);
-          lf.position.set(c[0] * s, c[1] * s, (c[0] * 0.6) * s);
-          lf.rotation.set(Math.random(), Math.random(), Math.random());
+      // aleatório com semente: a mesma árvore em toda visita
+      function rnd(seed) {
+        var st = seed * 9301 + 49297;
+        return function () { st = (st * 16807) % 2147483647; return (st - 1) / 2147483646; };
+      }
+      var leafTop = new THREE.Color(0x6f9a4e), leafBot = new THREE.Color(0x1f3a26);
+      var nrm = new THREE.Vector3(), cTmp = new THREE.Color();
+      /** tufo de folhagem: esfera lisa deformada, mais clara em cima e escura embaixo */
+      function blob(r, R) {
+        var g = new THREE.SphereGeometry(r, 18, 12);
+        var p = g.attributes.position, cols = new Float32Array(p.count * 3);
+        var a = R() * 6.3, b = R() * 6.3, tint = 0.9 + R() * 0.2;
+        for (var i = 0; i < p.count; i++) {
+          nrm.fromBufferAttribute(p, i).normalize();
+          var k = 1 + 0.12 * Math.sin(nrm.x * 5 + a) * Math.cos(nrm.z * 4 + b) + 0.06 * Math.sin(nrm.y * 9 + a * 2);
+          p.setXYZ(i, nrm.x * r * k, nrm.y * r * k * 0.84, nrm.z * r * k);
+          var sh = (0.88 + 0.12 * Math.sin(nrm.x * 13 + nrm.z * 11 + b)) * tint;
+          cTmp.copy(leafBot).lerp(leafTop, Math.pow((nrm.y + 1) / 2, 1.3)).multiplyScalar(sh);
+          cols[i * 3] = cTmp.r; cols[i * 3 + 1] = cTmp.g; cols[i * 3 + 2] = cTmp.b;
+        }
+        g.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+        g.computeVertexNormals();
+        return g;
+      }
+      function tree(x, z, s, seed) {
+        var R = rnd(seed), t = part(x, 0, z), h = 2.3 * s;
+        var tr = mesh(new THREE.CylinderGeometry(0.1 * s, 0.2 * s, h, 9), M.trunk);
+        tr.position.y = h / 2; tr.rotation.z = (R() - 0.5) * 0.08; t.add(tr);
+        // galhos que sobem do tronco para dentro da copa
+        for (var bI = 0; bI < 3; bI++) {
+          var ang = bI * 2.1 + R(), len = (0.9 + R() * 0.4) * s;
+          var br = mesh(new THREE.CylinderGeometry(0.035 * s, 0.07 * s, len, 6), M.trunk);
+          br.position.set(Math.cos(ang) * 0.28 * s, h * 0.78 + len * 0.3, Math.sin(ang) * 0.28 * s);
+          br.rotation.set(Math.sin(ang) * 0.75, 0, -Math.cos(ang) * 0.75);
+          t.add(br);
+        }
+        // copa: um tufo central e outros ao redor, de tamanhos variados
+        var cy = h + 0.55 * s;
+        var mid = mesh(blob(1.15 * s, R), M.leaf); mid.position.y = cy; t.add(mid);
+        var n = 6 + Math.floor(R() * 3);
+        for (var i = 0; i < n; i++) {
+          var ag = (i / n) * Math.PI * 2 + R() * 0.6, rad = (0.7 + R() * 0.25) * s;
+          var lf = mesh(blob((0.55 + R() * 0.3) * s, R), M.leaf);
+          lf.position.set(Math.cos(ag) * rad, cy + (R() - 0.45) * 0.8 * s, Math.sin(ag) * rad);
           t.add(lf);
-        });
+        }
+        var topB = mesh(blob(0.7 * s, R), M.leaf); topB.position.set((R() - 0.5) * 0.4 * s, cy + 0.85 * s, 0); t.add(topB);
         return t;
       }
       [[-10.5, 11, 1.1], [10.8, 10.2, 0.95], [-13, 1, 1.25], [13.2, 3.5, 1.05],
-       [-8, -9.5, 0.9], [9, -10, 1.15]].forEach(function (c) {
-        garden.add(tree(c[0], c[1], c[2]));
+       [-8, -9.5, 0.9], [9, -10, 1.15]].forEach(function (c, i) {
+        garden.add(tree(c[0], c[1], c[2], i + 1));
       });
-      function bush(x, z, s) {
-        var b = mesh(new THREE.IcosahedronGeometry(0.62 * s, 0), M.leaf);
-        var g = part(x, 0.28, z); g.add(b); b.position.y = 0.3 * s;
+      function bush(x, z, s, seed) {
+        var R = rnd(seed + 40), g = part(x, 0.28, z);
+        for (var i = 0; i < 3; i++) {
+          var b = mesh(blob((0.34 + R() * 0.14) * s, R), M.leaf);
+          b.position.set((R() - 0.5) * 0.5 * s, 0.3 * s, (R() - 0.5) * 0.5 * s);
+          g.add(b);
+        }
         return g;
       }
       [[-8.4, 8.4, 1], [-7.7, 9.1, .8], [-9.1, 9.1, .75], [8.4, 8.4, 1], [9.1, 9.1, .8],
-       [7.7, 7.9, .75], [-9.6, -2, 1], [-9.6, -1, .8], [9.6, -2, 1], [9.6, -1.1, .85]].forEach(function (c) {
-        garden.add(bush(c[0], c[1], c[2]));
+       [7.7, 7.9, .75], [-9.6, -2, 1], [-9.6, -1, .8], [9.6, -2, 1], [9.6, -1.1, .85]].forEach(function (c, i) {
+        garden.add(bush(c[0], c[1], c[2], i));
       });
       // grama nos canteiros
     })();
@@ -730,11 +771,12 @@
     var crane = part(-17.5, 0, -9);
     scene.add(crane);
     var craneMat = M.steel.clone();
+    var craneConcrete = M.concreteDark.clone(); // base e contrapeso somem junto com a grua
     craneMat.transparent = true;
     var jib = part(0, 0, 0);
     (function () {
       var MH = 17, s = 0.55;
-      var base = mesh(new THREE.BoxGeometry(3, 0.5, 3), M.concreteDark);
+      var base = mesh(new THREE.BoxGeometry(3, 0.5, 3), craneConcrete);
       base.position.y = 0.25; crane.add(base);
       // mastro treliçado
       [[-s, -s], [s, -s], [s, s], [-s, s]].forEach(function (c) {
@@ -773,7 +815,7 @@
         di.rotation.z = (d % 2 ? 0.9 : -0.9);
         jib.add(di);
       }
-      var cw = mesh(new THREE.BoxGeometry(2.2, 1.5, 1.8), M.concreteDark);
+      var cw = mesh(new THREE.BoxGeometry(2.2, 1.5, 1.8), craneConcrete);
       cw.position.set(-7.4, -0.6, 0); jib.add(cw);
       var tower = mesh(new THREE.BoxGeometry(0.12, 2.6, 0.12), craneMat);
       tower.position.y = 1.3; jib.add(tower);
@@ -794,6 +836,7 @@
     })();
     reg(crane, T.crane, "grow");
     regFade(craneMat, T.craneOut, "out");
+    regFade(craneConcrete, T.craneOut, "out");
 
     /* ============================================================
        ANDAIMES
