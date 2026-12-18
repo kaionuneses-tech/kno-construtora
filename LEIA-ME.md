@@ -53,7 +53,7 @@ js/imovel.js            galeria + formulário de interesse
 js/admin.js             login, CRUD, upload de fotos e leads
 
 sql/schema.sql          tabelas, índices, RLS e bucket do Storage
-assets/logo.svg         logo provisória da Enterprise (trocar pela oficial)
+assets/logo.png         logo oficial da Enterprise
 servidor-local.ps1      servidor estático opcional
 ```
 
