@@ -111,7 +111,7 @@
     renderer.setClearColor(0x000000, 0);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x0d1730, 46, 145);
+    scene.fog = new THREE.Fog(0x1a1f33, 46, 145);
     clock = new THREE.Clock();
 
     camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 400);
@@ -122,7 +122,7 @@
       var c = document.createElement("canvas"); c.width = 512; c.height = 256;
       var g = c.getContext("2d");
       var sky = g.createLinearGradient(0, 0, 0, 256);
-      sky.addColorStop(0, "#26375e"); sky.addColorStop(0.46, "#8ea4c9");
+      sky.addColorStop(0, "#2a3558"); sky.addColorStop(0.46, "#e0b98a");
       sky.addColorStop(0.52, "#3c4459"); sky.addColorStop(1, "#11162a");
       g.fillStyle = sky; g.fillRect(0, 0, 512, 256);
       var sun = g.createRadialGradient(150, 68, 0, 150, 68, 96);
@@ -136,11 +136,11 @@
     })();
 
     /* ---------------- luzes ---------------- */
-    var hemi = new THREE.HemisphereLight(0x8fa8d8, 0x1b2135, 0.75);
+    var hemi = new THREE.HemisphereLight(0xc9b8a0, 0x231d1a, 0.75);
     scene.add(hemi);
 
-    var sun = new THREE.DirectionalLight(0xfff0d0, 2.15);
-    sun.position.set(-26, 30, 20);
+    var sun = new THREE.DirectionalLight(0xffd9a0, 2.15);
+    sun.position.set(-26, 22, 20);
     sun.castShadow = true;
     sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
     sun.shadow.camera.near = 6;
@@ -152,7 +152,7 @@
     scene.add(sun);
     scene.add(sun.target);
 
-    var rim = new THREE.DirectionalLight(0xd9b45b, 0.85);
+    var rim = new THREE.DirectionalLight(0xd9b45b, 1.0);
     rim.position.set(22, 12, -22);
     scene.add(rim);
 
@@ -870,8 +870,8 @@
     /* ============================================================
        ATUALIZAÇÃO POR PROGRESSO
        ============================================================ */
-    var skyFog = new THREE.Color(0x0d1730);
-    var duskFog = new THREE.Color(0x141c33);
+    var skyFog = new THREE.Color(0x1a1f33);
+    var duskFog = new THREE.Color(0x231e2c);
     var dirtColor = new THREE.Color(0x4b4437);
     var grassColor = new THREE.Color(0x35553c);
     var tmpColor = new THREE.Color();
@@ -952,8 +952,8 @@
       scene.fog.color.copy(skyFog).lerp(duskFog, dk);
       hemi.intensity = lerp(0.75, 0.42, dk);
       sun.intensity = lerp(2.15, 0.95, dk);
-      sun.color.setHSL(lerp(0.13, 0.085, dk), lerp(0.45, 0.72, dk), 0.62);
-      rim.intensity = lerp(0.85, 1.3, dk);
+      sun.color.setHSL(lerp(0.1, 0.075, dk), lerp(0.6, 0.75, dk), 0.62);
+      rim.intensity = lerp(1.0, 1.35, dk);
 
       var li = smooth(inv(p, T.lights[0], T.lights[1]));
       M.bulb.emissiveIntensity = li * 6;
