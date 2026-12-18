@@ -24,3 +24,6 @@ node_modules/
 # desse arquivo no ar para funcionar, e a chave "anon" do Supabase é
 # pública por design (quem protege os dados é o RLS, em sql/schema.sql).
 # Nunca coloque a chave "service_role" nesse arquivo.
+
+# Rascunhos visuais da repaginação
+.superpowers/
