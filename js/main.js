@@ -23,8 +23,10 @@
   var scene = null;
   var currentStep = -1;
   var ticking = false;
-  var journeyEnd = 1;
+  var journeyStart = 0;
+  var journeyLen = 1;
   var docHeight = 1;
+  var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.157.0/build/three.min.js";
 
   /* ---------------- cena 3D ---------------- */
   function bootScene() {
@@ -44,10 +46,48 @@
     if (fb) fb.hidden = false;
   }
 
+  function loadScript(src) {
+    return new Promise(function (ok, falha) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = ok;
+      s.onerror = function () { falha(new Error("não carregou " + src)); };
+      document.body.appendChild(s);
+    });
+  }
+
+  /* O 3D só é baixado quando o capítulo "A obra" se aproxima da tela. */
+  var sceneRequested = false;
+  function loadScene() {
+    if (sceneRequested) return Promise.resolve();
+    sceneRequested = true;
+    var pronto = window.THREE ? Promise.resolve() : loadScript(THREE_URL);
+    return pronto
+      .then(function () { return loadScript("js/scene.js"); })
+      .then(bootScene)
+      .catch(function (e) {
+        if (window.console) console.warn("KNO 3D:", e);
+        fallback();
+      })
+      .then(function () { measure(); onScroll(); });
+  }
+
+  function watchChapter() {
+    if (!("IntersectionObserver" in window)) { loadScene(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (en) { return en.isIntersecting; })) {
+        io.disconnect();
+        loadScene();
+      }
+    }, { rootMargin: "100% 0px" });
+    io.observe(journey);
+  }
+
   /* ---------------- medidas ---------------- */
   function measure() {
     var vh = window.innerHeight;
-    journeyEnd = Math.max(1, journey.offsetTop + journey.offsetHeight - vh);
+    journeyStart = journey.offsetTop;
+    journeyLen = Math.max(1, journey.offsetHeight - vh);
     docHeight = Math.max(1, document.documentElement.scrollHeight - vh);
     if (scene) scene.resize();
   }
@@ -55,7 +95,7 @@
   /* ---------------- scroll ---------------- */
   function onScroll() {
     var y = window.pageYOffset || document.documentElement.scrollTop;
-    var p = clamp(y / journeyEnd, 0, 1);
+    var p = clamp((y - journeyStart) / journeyLen, 0, 1);
 
     if (scene) scene.setProgress(p);
 
@@ -85,7 +125,8 @@
     stage.classList.toggle("finale", p > 0.9);
 
     // pausa o render quando o palco já saiu de cena
-    if (scene) scene.setActive(!document.hidden && y < journeyEnd + window.innerHeight * 0.75);
+    var vh = window.innerHeight;
+    if (scene) scene.setActive(!document.hidden && y > journeyStart - vh && y < journeyStart + journeyLen + vh);
 
     ticking = false;
   }
@@ -216,8 +257,8 @@
 
   /* ---------------- start ---------------- */
   function start() {
-    bootScene();
     measure();
+    watchChapter();
     initCounters();
     initForm();
     initDestaques();

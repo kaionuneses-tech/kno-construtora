@@ -68,16 +68,17 @@
     var antes = typeof g.THREE === "undefined" && !document.querySelector('script[src*="three"]');
     if (!antes) falhas.push("Three.js carregado antes de chegar no capítulo");
     var obra = document.getElementById("obra");
+    var topo = function () { return obra.getBoundingClientRect().top + g.pageYOffset; };
     obra.scrollIntoView();
     return espera(3000).then(function () {
       var fb = document.getElementById("stageFallback");
       if (typeof g.THREE === "undefined" && (!fb || fb.hidden)) falhas.push("3D não carregou nem mostrou o fallback");
-      g.scrollTo(0, obra.offsetTop + 2);
+      g.scrollTo(0, topo() + 2);
       return espera(400);
     }).then(function () {
       var s = document.getElementById("metaStage").textContent;
       if (s !== "Terreno") falhas.push("topo do capítulo mostra '" + s + "' (esperado Terreno)");
-      g.scrollTo(0, obra.offsetTop + obra.offsetHeight - g.innerHeight - 2);
+      g.scrollTo(0, topo() + obra.offsetHeight - g.innerHeight - 2);
       return espera(400);
     }).then(function () {
       var s = document.getElementById("metaStage").textContent;
