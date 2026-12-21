@@ -30,7 +30,7 @@ body{
   font-family:var(--font-body);font-size:17px;line-height:1.7;
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,h4{font-family:var(--font-display);font-weight:500;line-height:1.02;letter-spacing:-.01em;margin:0}
 p{margin:0}
@@ -211,7 +211,7 @@ figcaption.ilustrativa{margin-top:10px;font-size:13px;color:var(--tinta-suave)}
 .hero-actions{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
 .hero-figura{align-self:stretch;display:flex;flex-direction:column;min-height:min(72svh,720px)}
 .hero-figura .ilustrativa--vazia{flex:1}
-.hero-figura img{flex:1;width:100%;object-fit:cover}
+.hero-figura img{flex:1;min-height:0;width:100%;object-fit:cover}
 
 /* ---------- Manifesto + números ---------- */
 .manifesto{padding:clamp(80px,12vh,140px) 0 clamp(70px,10vh,120px);border-top:1px solid var(--linha)}
@@ -329,7 +329,7 @@ figcaption.ilustrativa{margin-top:10px;font-size:13px;color:var(--tinta-suave)}
 /* ---------- Home: responsivo ---------- */
 @media (max-width:980px){
   .hero{grid-template-columns:minmax(0,1fr);align-items:start;min-height:0}
-  .hero-figura{min-height:0}.hero-figura .ilustrativa--vazia,.hero-figura img{aspect-ratio:4/3;flex:none}
+  .hero-figura{min-height:0;order:-1}.hero-figura .ilustrativa--vazia,.hero-figura img{aspect-ratio:16/10;flex:none}
   .stats-grid{grid-template-columns:repeat(2,1fr)}
   .stat:nth-child(3){padding-left:0;border-left:0}
   .stat:nth-child(n+3){margin-top:28px;border-top:1px solid var(--linha)}
