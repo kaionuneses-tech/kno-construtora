@@ -29,15 +29,14 @@ begin
 
   select titulo into imovel from public.unidades where id = new.unidade_id;
 
-  -- shortcut: remetente de teste do Resend, que só entrega ao e-mail dono da
-  -- conta; trocar "from" quando o domínio for verificado no Resend.
+  -- o domínio do remetente precisa estar verificado no Resend
   perform net.http_post(
     url     := 'https://api.resend.com/emails',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'Authorization', 'Bearer ' || trim(chave)),
     body    := jsonb_strip_nulls(jsonb_build_object(
-      'from', 'Site Enterprise <onboarding@resend.dev>',
+      'from', 'Site Enterprise <site@enterpriseconstrucoes.com.br>',
       'to', jsonb_build_array('financeiro@enterpriseconstrucoes.com.br'),
       'reply_to', case when new.email ~ '^[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+$' then new.email end,
       'subject', 'Novo pedido pelo site: ' || left(regexp_replace(new.nome, '\s+', ' ', 'g'), 80),
