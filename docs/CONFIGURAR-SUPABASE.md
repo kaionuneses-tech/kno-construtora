@@ -203,7 +203,8 @@ acesso ao banco** é pausado automaticamente, e o site começa a dar erro. Reati
 fácil (um botão *Restore project* no painel), mas o site fica fora do ar até alguém
 perceber. Como um site de construtora recebe visitas o tempo todo, na prática isso
 raramente acontece — mas se o site ainda não estiver divulgado, entre no painel do
-Supabase de vez em quando. **Para o site em produção, vale o plano Pro** (US$ 25/mês),
+Supabase de vez em quando. O GitHub também faz uma consulta por dia ao banco
+(`.github/workflows/visita-supabase.yml`) para reduzir esse risco. **Para o site em produção, vale o plano Pro** (US$ 25/mês),
 que não pausa e ainda faz backup diário.
 
 **2. Os limites do Free são folgados para este site:** 500 MB de banco (cabem dezenas

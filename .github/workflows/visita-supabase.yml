@@ -1,0 +1,32 @@
+# Consulta o banco uma vez por dia para o plano grátis do Supabase não pausar
+# por falta de uso. Se o banco não responder, a execução falha e o GitHub
+# avisa o dono do repositório por e-mail.
+name: Visita diária ao Supabase
+
+on:
+  schedule:
+    - cron: "17 11 * * *" # 08:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  visita:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar o banco
+        run: |
+          url=$(sed -n 's/^window\.KNO_SUPABASE_URL = "\(.*\)";.*/\1/p' js/supabase-config.js)
+          chave=$(sed -n 's/^window\.KNO_SUPABASE_KEY = "\(.*\)";.*/\1/p' js/supabase-config.js)
+          curl --fail --silent --show-error --max-time 30 --retry 4 --retry-delay 20 --retry-all-errors \
+            -H "apikey: $chave" "$url/rest/v1/unidades?select=id&limit=1"
+      # O GitHub desliga agendamentos após 60 dias sem commits; reativar zera o prazo.
+      - name: Manter o agendamento ativo
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/visita-supabase.yml/enable"
