@@ -218,5 +218,6 @@ compressão do painel, cada foto fica em torno de 200 KB, então dá para mais o
 - Se você publicar o site (Netlify, Vercel, GitHub Pages...), lembre-se de subir o
   `js/supabase-config.js` **já preenchido** — é ele que conecta o site ao banco.
 - Faça backup antes de mexer no SQL: **Database** → **Backups** no painel do Supabase.
-- Para receber um e-mail a cada novo lead, dá para criar um *Database Webhook* na tabela
-  `leads` apontando para um serviço de e-mail (Resend, SendGrid). Não está configurado.
+- O aviso por e-mail a cada novo lead está em `sql/aviso-leads.sql` (gatilho no banco + Resend).
+  Ele só envia depois que a chave do Resend for salva em **Integrations → Vault → Secrets**
+  com o nome `resend_api_key`. Nunca coloque essa chave nos arquivos do site.
