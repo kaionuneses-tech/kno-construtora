@@ -37,7 +37,7 @@ begin
       'Authorization', 'Bearer ' || trim(chave)),
     body    := jsonb_strip_nulls(jsonb_build_object(
       'from', 'Site Enterprise <site@enterpriseconstrucoes.com.br>',
-      'to', jsonb_build_array('financeiro@enterpriseconstrucoes.com.br'),
+      'to', jsonb_build_array('contato@enterpriseconstrucoes.com.br'),
       'reply_to', case when new.email ~ '^[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+$' then new.email end,
       'subject', 'Novo pedido pelo site: ' || left(regexp_replace(new.nome, '\s+', ' ', 'g'), 80),
       'text', concat_ws(E'\n',
